@@ -11,6 +11,7 @@
   work [--jobs-only]            run jobs queued from the admin page, then the daily routine
   analyse-all                   score + analyse every active theme
   report THEME [--top N]        print the latest findings
+  quick NAME --keywords a,b,c   no-database probe: theme in, report.md out
   probe FILE.yaml [--source S]  try a seed file's sources on the live web, no database
 """
 import argparse
@@ -157,6 +158,9 @@ def main(argv=None):
     s = sub.add_parser("check"); s.add_argument("source"); s.add_argument("--theme")
     s = sub.add_parser("work"); s.add_argument("--fetch-max", type=int, default=1500); s.add_argument("--jobs-only", action="store_true")
     s = sub.add_parser("analyse-all")
+    s = sub.add_parser("quick"); s.add_argument("name"); s.add_argument("--keywords", required=True)
+    s.add_argument("--from", dest="date_from", default=f"{date.today().year}-01-01"); s.add_argument("--to", dest="date_to", default=f"{date.today().year}-12-31")
+    s.add_argument("--fetch-text", type=int, default=300); s.add_argument("--out", default="report.md")
     s = sub.add_parser("probe"); s.add_argument("file"); s.add_argument("--source")
     s = sub.add_parser("report"); s.add_argument("theme"); s.add_argument("--top", type=int, default=25)
     a = p.parse_args(argv)
@@ -184,6 +188,10 @@ def main(argv=None):
         for t in slugs:
             pipeline.score(t)
             pipeline.analyse(t)
+    elif a.cmd == "quick":
+        from . import quick
+        quick.run(a.name, [k.strip() for k in a.keywords.split(",") if k.strip()],
+                  date.fromisoformat(a.date_from), date.fromisoformat(a.date_to), a.fetch_text, a.out)
     elif a.cmd == "probe":
         probe(a.file, a.source)
     elif a.cmd == "report":

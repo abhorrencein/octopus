@@ -1,0 +1,24 @@
+name: quick probe
+# Theme in, report out. No database, no secrets. Read the result on the run's Summary page.
+on:
+  workflow_dispatch:
+    inputs:
+      name: {description: "theme name", required: true, default: "Tourism in India 2026"}
+      keywords: {description: "comma-separated keywords (first 6 go to the news search)", required: true, default: "tourism,tourists,hospitality,pilgrims,hotels,travel"}
+      date_from: {description: "from (YYYY-MM-DD)", required: true, default: "2026-01-01"}
+      date_to: {description: "to (YYYY-MM-DD)", required: true, default: "2026-12-31"}
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m octopus quick "${{ inputs.name }}" --keywords "${{ inputs.keywords }}" --from "${{ inputs.date_from }}" --to "${{ inputs.date_to }}" --out report.md
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: report, path: report.md}
