@@ -75,7 +75,7 @@ def _write(out, name, notes, found, df, cl):
         top = cl[cl.unit.isin(["inr", "count"])].sort_values("value", ascending=False).drop_duplicates("sentence").head(25)
         for _, c in top.iterrows():
             s = re.sub(r"\|", "/", c.sentence)[:220]
-            L.append(f"| {c.raw} | {c.period or '–'} | [{s}]({url.get(c.doc_id, '')}) |")
+            L.append(f"| {c.raw} | {c.period if isinstance(c.period, str) else '–'} | [{s}]({url.get(c.doc_id, '')}) |")
     text = "\n".join(L) + "\n"
     open(out, "w").write(text)
     print(text)

@@ -4,7 +4,8 @@ import numpy as np
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 STOP = set(ENGLISH_STOP_WORDS) | set("""said says also year years month months new government ministry
-india indian shri smt dr minister state states union per cent percent crore lakh rs total number""".split())
+india indian shri smt dr minister state states union per cent percent crore lakh rs total number
+abstract keywords introduction conclusion paper study research journal""".split())
 
 TOKEN = r"(?u)\b[a-zA-Z][a-zA-Z-]{2,}\b"
 

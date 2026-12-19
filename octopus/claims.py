@@ -19,7 +19,7 @@ said says according during year years month months total number numbers figure f
 crore lakh million billion thousand percent per cent india indian government ministry""".split())
 
 NUM = r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
-CUR = r"(₹|rs\.?|inr|\$|us\$|usd)"
+CUR = r"(₹|(?<![a-z])rs\.?|(?<![a-z])inr|\$|us\$|(?<![a-z])usd)"
 SCL = r"(lakh\s*crore|l\s*cr|lakh|lakhs|lacs?|crores?|cr|thousand|million|mn|billion|bn|trillion|tn)\b\.?"
 PAT = re.compile(
     rf"(?:{CUR}\s*)?{NUM}\s*(?:{SCL})?\s*(%|per\s*cent|percent)?",
