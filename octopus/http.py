@@ -5,7 +5,9 @@ from urllib.parse import urlparse
 
 import requests
 
-UA = "OctopusBot/0.1 (+https://thestateofindia.com; research crawler)"
+# Honest, self-identifying agent. Several gov.in firewalls refuse any agent containing "bot",
+# so the name avoids that word (owner's decision, 2026-12-19); robots.txt is still fetched and obeyed.
+UA = "thestateofindia-research/0.1 (+https://thestateofindia.com)"
 MIN_GAP = 1.5  # seconds between requests to the same host
 HOST_GAP = {"api.gdeltproject.org": 6.0}  # GDELT asks for one request every 5 seconds
 
