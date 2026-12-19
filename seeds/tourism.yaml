@@ -49,7 +49,7 @@ sources:
     full_text: false
     notes: Headlines and outlets only; GDELT's search covers the last ~3 months, so news builds up from first run
     config:
-      query: "{query}"
+      query: '(tourism OR tourists OR "foreign tourist" OR hospitality OR pilgrims)'
       extra: "sourcecountry:IN sourcelang:english"
       window_days: 3
 

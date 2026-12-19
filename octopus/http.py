@@ -7,6 +7,7 @@ import requests
 
 UA = "OctopusBot/0.1 (+https://thestateofindia.com; research crawler)"
 MIN_GAP = 1.5  # seconds between requests to the same host
+HOST_GAP = {"api.gdeltproject.org": 6.0}  # GDELT asks for one request every 5 seconds
 
 _session = requests.Session()
 _session.headers["User-Agent"] = UA
@@ -37,12 +38,17 @@ def get(url: str, *, params=None, timeout=40, tries=3, check_robots=True) -> req
         raise PermissionError(f"robots.txt disallows {url}")
     host = urlparse(url).netloc
     for attempt in range(tries):
+        need = HOST_GAP.get(host, MIN_GAP)
         gap = time.time() - _last_hit.get(host, 0)
-        if gap < MIN_GAP:
-            time.sleep(MIN_GAP - gap)
+        if gap < need:
+            time.sleep(need - gap)
         _last_hit[host] = time.time()
         try:
             r = _session.get(url, params=params, timeout=timeout)
+            if r.status_code == 429 and attempt < tries - 1:
+                wait = r.headers.get("Retry-After", "")
+                time.sleep(min(int(wait), 120) if wait.isdigit() else 30 * (attempt + 1))
+                continue
             if r.status_code in (429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"HTTP {r.status_code}")
             r.raise_for_status()
