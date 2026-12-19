@@ -16,7 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python -m octopus quick "${{ inputs.name }}" --keywords "${{ inputs.keywords }}" --from "${{ inputs.date_from }}" --to "${{ inputs.date_to }}" --out report.md
+      - env: {OPENALEX_API_KEY: "${{ secrets.OPENALEX_API_KEY }}"}
+        run: python -m octopus quick "${{ inputs.name }}" --keywords "${{ inputs.keywords }}" --from "${{ inputs.date_from }}" --to "${{ inputs.date_to }}" --out report.md
       - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v4

@@ -16,7 +16,7 @@ def run(name, keywords, date_from, date_to, fetch_text=300, out="report.md"):
     theme = {"keywords": keywords, "exclude": [], "date_from": date_from, "date_to": date_to}
     q = "(" + " OR ".join(f'"{k}"' if " " in k else k for k in keywords[:6]) + ")"
     sources = [
-        ("news", "GDELT news (Indian outlets)", {"kind": "gdelt", "config": {"query": q, "extra": "sourcecountry:IN sourcelang:english", "window_days": 3}}),
+        ("news", "GDELT news (Indian outlets)", {"kind": "gdelt", "config": {"query": q, "extra": "sourcecountry:IN sourcelang:english", "window_days": 30}}),
         ("research", "OpenAlex papers", {"kind": "openalex", "config": {"search": " ".join(keywords[:3]) + " India", "max": 1000}}),
     ]
     rows, notes = [], []

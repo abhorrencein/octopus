@@ -35,10 +35,12 @@ def _allowed(url: str) -> bool:
     return True if rp is None else rp.can_fetch(UA, url)
 
 
-def get(url: str, *, params=None, timeout=40, tries=3, check_robots=True) -> requests.Response:
+def get(url: str, *, params=None, timeout=40, tries=None, check_robots=True) -> requests.Response:
     if check_robots and not _allowed(url):
         raise PermissionError(f"robots.txt disallows {url}")
     host = urlparse(url).netloc
+    if tries is None:
+        tries = 6 if host in HOST_GAP else 3  # slow, shared APIs: be patient
     for attempt in range(tries):
         need = HOST_GAP.get(host, MIN_GAP)
         gap = time.time() - _last_hit.get(host, 0)

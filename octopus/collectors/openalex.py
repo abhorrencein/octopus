@@ -1,4 +1,7 @@
-"""OpenAlex works: scholarly papers with abstracts. config: {search, filter?, mailto?, max?}"""
+"""OpenAlex works: scholarly papers with abstracts. config: {search, filter?, max?}
+Since Feb 2026 OpenAlex needs a free API key (env OPENALEX_API_KEY) to page past the first page;
+without one we take the first page only (up to 200 works)."""
+import os
 from datetime import date
 
 from .. import http
@@ -18,11 +21,13 @@ def collect(cfg, theme):
     if theme:
         win = f"from_publication_date:{theme['date_from']},to_publication_date:{theme['date_to']}"
         flt = f"{flt},{win}" if flt else win
-    params = {"search": cfg["search"], "filter": flt, "per-page": 200, "cursor": "*"}
-    if cfg.get("mailto"):
-        params["mailto"] = cfg["mailto"]
+    key = os.environ.get("OPENALEX_API_KEY")
+    params = {"search": cfg["search"], "filter": flt, "per-page": 100 if key else 200}
+    if key:
+        params["api_key"] = key
+        params["cursor"] = "*"
     n, cap = 0, int(cfg.get("max", 2000))
-    while params["cursor"] and n < cap:
+    while n < cap:
         data = http.get(API, params=params, check_robots=False).json()
         for w in data.get("results", []):
             n += 1
@@ -37,4 +42,7 @@ def collect(cfg, theme):
                 "meta": {"venue": src, "cited_by": w.get("cited_by_count"),
                          "authors": [a["author"]["display_name"] for a in w.get("authorships", [])][:10]},
             }
-        params["cursor"] = data.get("meta", {}).get("next_cursor")
+        nxt = data.get("meta", {}).get("next_cursor")
+        if not key or not nxt:
+            break
+        params["cursor"] = nxt
