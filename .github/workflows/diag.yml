@@ -1,0 +1,13 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://tourism.gov.in/ https://tourism.gov.in/robots.txt https://pib.gov.in/ https://www.india.gov.in/ https://www.rbi.org.in/ https://data.gov.in/ https://sansad.in/ https://api.gdeltproject.org/api/v2/doc/doc?query=tourism%20sourcecountry:IN\&format=json\&maxrecords=1; do
+            a=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$u")
+            b=$(curl -s -o /dev/null -w '%{http_code}' -m 20 -A "OctopusBot/0.1 (+https://thestateofindia.com; research crawler)" "$u")
+            echo "$u default-curl=$a octopusbot=$b"
+          done
+          curl -s -m 10 https://ipinfo.io/country || true
