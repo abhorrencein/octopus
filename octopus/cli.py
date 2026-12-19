@@ -11,6 +11,7 @@
   work [--jobs-only]            run jobs queued from the admin page, then the daily routine
   analyse-all                   score + analyse every active theme
   report THEME [--top N]        print the latest findings
+  probe FILE.yaml [--source S]  try a seed file's sources on the live web, no database
 """
 import argparse
 import sys
@@ -49,6 +50,39 @@ def seed(path):
                     (row["id"], slug))
         conn.commit()
     print("seeded")
+
+
+def probe(path, only=None):
+    """Try every source in a seed file against the live web. Touches no database."""
+    from datetime import date as _d
+    from . import collectors, extract, http
+    data = yaml.safe_load(open(path))
+    themes = data.get("themes", [])
+    theme = None
+    if themes:
+        t = themes[0]
+        theme = {"keywords": t["keywords"], "exclude": t.get("exclude", []),
+                 "date_from": _d.fromisoformat(str(t["date_from"])), "date_to": _d.fromisoformat(str(t["date_to"]))}
+    ok = 0
+    for s in data.get("sources", []):
+        if only and s["slug"] != only:
+            continue
+        src = {"kind": s["kind"], "config": s.get("config", {})}
+        print(f"\n== {s['slug']} ({s['kind']})")
+        try:
+            items = list(collectors.run(src, theme, limit=50))
+            print(f"   items in window (first 50 max): {len(items)}")
+            for it in items[:3]:
+                print(f"   - {it.get('published')} | {(it.get('title') or '')[:80]} | {it['url'][:120]}")
+            if items and s.get("full_text", True) and not items[0].get("text"):
+                r = http.get(items[0]["url"], timeout=60)
+                x = extract.from_bytes(r.content, r.headers.get("content-type", ""), items[0]["url"])
+                print(f"   first document: {x['kind']}, {len(x['text'])} chars, published {x['published']}")
+                print(f"   text starts: {x['text'][:200]!r}")
+            ok += bool(items)
+        except Exception as e:
+            print(f"   FAILED: {e!r}")
+    print(f"\n{ok} of {len(data.get('sources', []))} sources returned items")
 
 
 def full(theme, fetch_max=1500):
@@ -123,6 +157,7 @@ def main(argv=None):
     s = sub.add_parser("check"); s.add_argument("source"); s.add_argument("--theme")
     s = sub.add_parser("work"); s.add_argument("--fetch-max", type=int, default=1500); s.add_argument("--jobs-only", action="store_true")
     s = sub.add_parser("analyse-all")
+    s = sub.add_parser("probe"); s.add_argument("file"); s.add_argument("--source")
     s = sub.add_parser("report"); s.add_argument("theme"); s.add_argument("--top", type=int, default=25)
     a = p.parse_args(argv)
     if a.cmd == "migrate":
@@ -149,6 +184,8 @@ def main(argv=None):
         for t in slugs:
             pipeline.score(t)
             pipeline.analyse(t)
+    elif a.cmd == "probe":
+        probe(a.file, a.source)
     elif a.cmd == "report":
         report(a.theme, a.top)
 

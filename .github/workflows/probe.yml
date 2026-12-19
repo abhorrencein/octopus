@@ -1,0 +1,17 @@
+name: probe
+# Tries every source in a seed file against the live web. Needs no database, changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      file: {description: "seed file", default: "seeds/tourism.yaml", required: true}
+      source: {description: "one source slug (optional)", default: "", required: false}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m octopus probe "${{ inputs.file }}" ${{ inputs.source && format('--source {0}', inputs.source) || '' }}
