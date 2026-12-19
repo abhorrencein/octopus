@@ -1,0 +1,44 @@
+name: octopus
+
+on:
+  schedule:
+    - cron: "17 21 * * *"     # daily 02:47 IST: collect, fetch, score every active theme
+    - cron: "43 22 * * 0"     # Monday 04:13 IST: run the lenses on every active theme
+  repository_dispatch:
+    types: [octopus-job]       # the admin page fires this after queuing a job
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "octopus command, e.g. 'full tourism-2026' or 'check pib-rss --theme tourism-2026'"
+        required: true
+        default: "work --jobs-only"
+
+concurrency:
+  group: octopus            # one run at a time; later ones queue
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m octopus migrate
+      - name: Run
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -m octopus ${{ inputs.command }}
+          elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            python -m octopus work --jobs-only
+          elif [ "${{ github.event.schedule }}" = "43 22 * * 0" ]; then
+            python -m octopus analyse-all
+          else
+            python -m octopus work
+          fi

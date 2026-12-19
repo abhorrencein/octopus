@@ -1,0 +1,77 @@
+# Tourism 2026: first theme. Run `octopus check <slug> --theme tourism-2026` on each source
+# before trusting it; sources marked VERIFY have URLs inferred, not yet tested.
+
+sources:
+  - slug: mot-loksabha
+    name: Ministry of Tourism – Lok Sabha answers
+    kind: links
+    category: parliament
+    tier: complete
+    config:
+      url: "https://tourism.gov.in/parliament-questions-loksabha?page={page}"
+      pages: [0, 40]
+      link_pattern: "\\.pdf$"
+
+  - slug: mot-rajyasabha
+    name: Ministry of Tourism – Rajya Sabha answers
+    kind: links
+    category: parliament
+    tier: complete
+    notes: VERIFY listing URL
+    config:
+      url: "https://tourism.gov.in/parliament-questions-rajyasabha?page={page}"
+      pages: [0, 40]
+      link_pattern: "\\.pdf$"
+
+  - slug: mot-reports
+    name: Ministry of Tourism – reports and monthly statistics
+    kind: links
+    category: stats
+    tier: complete
+    config:
+      url: "https://tourism.gov.in/media/annual-reports"
+      link_pattern: "\\.pdf$"
+
+  - slug: pib-rss
+    name: PIB – all releases (filtered by theme keywords)
+    kind: rss
+    category: government
+    tier: complete
+    notes: Feed holds recent releases only; the daily schedule builds the archive. VERIFY feed URL
+    config:
+      url: "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"
+
+  - slug: gdelt-news
+    name: GDELT – news worldwide about Indian tourism
+    kind: gdelt
+    category: news
+    tier: metadata
+    full_text: false
+    notes: Headlines and outlets only; GDELT's search covers the last ~3 months, so news builds up from first run
+    config:
+      query: "{query}"
+      extra: "sourcecountry:IN sourcelang:english"
+      window_days: 3
+
+  - slug: openalex
+    name: OpenAlex – research papers
+    kind: openalex
+    category: research
+    tier: complete
+    full_text: false
+    config:
+      search: "India tourism"
+      max: 2000
+
+themes:
+  - slug: tourism-2026
+    name: Tourism in India, 2026
+    date_from: 2026-01-01
+    date_to: 2026-12-31
+    min_score: 1.0
+    keywords: [tourism, tourist, tourists, travel, traveller, travellers, hospitality, hotel, hotels,
+               "Swadesh Darshan", PRASHAD, SASCI, e-Visa, "foreign tourist arrivals", FTAs, pilgrimage,
+               pilgrims, cruise, MICE, homestay, homestays, "Incredible India", "heritage site",
+               "eco-tourism", ecotourism, "medical tourism", "adventure tourism", "rural tourism"]
+    exclude: ["space tourism"]
+    sources: [mot-loksabha, mot-rajyasabha, mot-reports, pib-rss, gdelt-news, openalex]
